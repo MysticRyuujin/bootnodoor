@@ -487,7 +487,7 @@ func (h *Handler) handleOrdinaryPacket(packet *Packet, from *net.UDPAddr, localA
 	// Only now is the sender proven: AES-GCM over the header authenticates
 	// possession of the session key, and the source address is not part of the
 	// AAD, so a NAT-rebound peer decrypts fine from its new address.
-	// Zone is part of the comparison because Cache.GetByAddr matches on the full
+	// Zone is part of the comparison because Cache.GetByAddr indexes the full
 	// address string; ignoring it here would let the two disagree for scoped IPv6
 	// and strand a peer that changed interface.
 	if cur := sess.Addr(); cur == nil || cur.Port != from.Port || cur.Zone != from.Zone || !cur.IP.Equal(from.IP) {
@@ -497,7 +497,7 @@ func (h *Handler) handleOrdinaryPacket(packet *Packet, from *net.UDPAddr, localA
 			"newAddr": from,
 		}).Info("handler: node address changed, updating session")
 
-		sess.UpdateAddr(from)
+		h.config.Sessions.UpdateAddr(sess, from)
 	}
 
 	// Decode message from plaintext
